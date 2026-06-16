@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>۲۰۴۸ مینی‌اپ</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      min-height: 100vh;
+      background: #faf8ef;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Segoe UI', 'Vazir', Tahoma, sans-serif;
+      padding: 16px;
+      margin: 0;
+    }
+    .container {
+      max-width: 500px;
+      width: 100%;
+      background: #bbada0;
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.15);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      color: #776e65;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #776e65;
+    }
+    .left-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .score-box {
+      background: #cdc1b4;
+      padding: 6px 16px;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .btn-reset {
+      background: #8f7a66;
+      border: none;
+      color: #f9f6f2;
+      padding: 8px 20px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-reset:hover {
+      background: #9f8b76;
+    }
+    .grid-container {
+      position: relative;
+      background: #bbada0;
+      border-radius: 12px;
+      touch-action: none;
+      overflow: hidden;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      padding: 12px;
+      background: #bbada0;
+      border-radius: 12px;
+    }
+    .cell {
+      aspect-ratio: 1 / 1;
+      background: rgba(238, 228, 218, 0.35);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.1s ease;
+    }
+    .tile {
+      width: 100%;
+      height: 100%;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 32px;
+      color: #776e65;
+      transition: transform 0.08s ease, background 0.15s ease, box-shadow 0.15s ease;
+      will-change: transform;
+      position: relative;
+    }
+    .btn-reset {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.btn-reset .icon {
+  position: relative;
+  z-index: 10;
+  font-size: 18px;
+}
+.btn-reset {
+  flex-direction: row-reverse;
+}
+    /* انیمیشن ظاهر شدن کاشی جدید */
+    .tile-new {
+      animation: pop 0.18s ease-out forwards;
+    }
+    @keyframes pop {
+      0% { transform: scale(0); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    /* انیمیشن ادغام */
+    .tile-merged {
+      animation: mergeFlash 0.25s ease-out forwards;
+    }
+    @keyframes mergeFlash {
+      0% { transform: scale(1.2); box-shadow: 0 0 20px rgba(255,215,0,0.6); }
+      50% { transform: scale(1.4); box-shadow: 0 0 40px rgba(255,215,0,0.8); }
+      100% { transform: scale(1); box-shadow: none; }
+    }
+    /* حرکت روان کاشی‌ها (با transition روی transform) */
+    .tile-moving {
+      transition: transform 0.08s ease-out;
+    }
+
+    /* رنگ‌های عددی */
+    .tile-2 { background: #eee4da; color: #776e65; }
+    .tile-4 { background: #ede0c8; color: #776e65; }
+    .tile-8 { background: #f2b179; color: #f9f6f2; }
+    .tile-16 { background: #f59563; color: #f9f6f2; }
+    .tile-32 { background: #f67c5f; color: #f9f6f2; }
+    .tile-64 { background: #f65e3b; color: #f9f6f2; }
+    .tile-128 { background: #edcf72; color: #f9f6f2; font-size: 28px; }
+    .tile-256 { background: #edcc61; color: #f9f6f2; font-size: 28px; }
+    .tile-512 { background: #edc850; color: #f9f6f2; font-size: 28px; }
+    .tile-1024 { background: #edc53f; color: #f9f6f2; font-size: 22px; }
+    .tile-2048 { background: #edc22e; color: #f9f6f2; font-size: 22px; }
+    .tile-super { background: #3c3a32; color: #f9f6f2; font-size: 18px; }
+
+    .message {
+      text-align: center;
+      margin-top: 16px;
+      font-weight: 700;
+      color: #776e65;
+      font-size: 18px;
+      min-height: 30px;
+    }
+
+    @media (max-width: 480px) {
+      .grid { gap: 8px; padding: 8px; }
+      .tile { font-size: 24px; }
+      .title { font-size: 22px; }
+      .score-box { font-size: 16px; padding: 4px 12px; }
+      .btn-reset { font-size: 14px; padding: 6px 14px; }
+      .tile-128, .tile-256, .tile-512 { font-size: 22px; }
+      .tile-1024, .tile-2048 { font-size: 18px; }
+      .tile-super { font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <span class="title">۲۰۴۸</span>
+    <div class="left-controls">
+      <button class="btn-reset" id="resetBtn">
+  <span class="icon">↻</span>
+  <span>بازی مجدد</span>
+</button>
+      <span class="score-box">امتیاز: <span id="scoreDisplay">0</span></span>
+    </div>
+  </div>
+  <div class="grid-container" id="gridContainer">
+    <div class="grid" id="grid"></div>
+  </div>
+  <div class="message" id="message"></div>
+</div>
+
+<script>
+  (function(){
+    const SIZE = 4;
+    let grid = [];
+    let score = 0;
+    let gameOver = false;
+    let isMoving = false;
+    let previousGrid = [];
+
+    const gridElement = document.getElementById('grid');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const messageEl = document.getElementById('message');
+
+    function cloneGrid(g) {
+      return g.map(row => [...row]);
+    }
+
+    function findChanges(oldGrid, newGrid) {
+      const newCells = [];
+      const mergedCells = [];
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const oldVal = oldGrid[r][c];
+          const newVal = newGrid[r][c];
+          if (oldVal === 0 && newVal !== 0) {
+            newCells.push({ r, c });
+          } else if (oldVal !== 0 && newVal !== 0 && newVal > oldVal) {
+            mergedCells.push({ r, c });
+          }
+        }
+      }
+      return { newCells, mergedCells };
+    }
+
+    function renderWithAnimation(newCells = [], mergedCells = []) {
+      gridElement.innerHTML = '';
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const val = grid[r][c];
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          const tile = document.createElement('div');
+          let className = `tile tile-${val}`;
+          if (val > 2048) className = 'tile tile-super';
+          tile.className = className;
+          tile.textContent = val || '';
+
+          const isNew = newCells.some(pos => pos.r === r && pos.c === c);
+          if (isNew && val !== 0) {
+            tile.classList.add('tile-new');
+          }
+          const isMerged = mergedCells.some(pos => pos.r === r && pos.c === c);
+          if (isMerged && val !== 0) {
+            tile.classList.add('tile-merged');
+          }
+
+          cell.appendChild(tile);
+          gridElement.appendChild(cell);
+        }
+      }
+      scoreDisplay.textContent = score;
+    }
+
+    function init() {
+      grid = Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+      score = 0;
+      gameOver = false;
+      messageEl.textContent = '';
+      previousGrid = cloneGrid(grid);
+      addRandomTile();
+      addRandomTile();
+      renderWithAnimation();
+    }
+
+    function addRandomTile() {
+      const empty = [];
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (grid[r][c] === 0) empty.push([r, c]);
+        }
+      }
+      if (empty.length === 0) return false;
+      const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+      grid[r][c] = Math.random() < 0.9 ? 2 : 4;
+      return true;
+    }
+
+    function slideRow(row) {
+      let filtered = row.filter(v => v !== 0);
+      let merged = [];
+      let i = 0;
+      while (i < filtered.length) {
+        if (i + 1 < filtered.length && filtered[i] === filtered[i+1]) {
+          merged.push(filtered[i] * 2);
+          score += filtered[i] * 2;
+          i += 2;
+        } else {
+          merged.push(filtered[i]);
+          i++;
+        }
+      }
+      while (merged.length < SIZE) merged.push(0);
+      return merged;
+    }
+
+    function move(direction) {
+      if (gameOver || isMoving) return;
+      isMoving = true;
+
+      previousGrid = cloneGrid(grid);
+      let moved = false;
+      const newGrid = grid.map(row => [...row]);
+
+      if (direction === 'left') {
+        for (let r = 0; r < SIZE; r++) {
+          const newRow = slideRow(grid[r]);
+          if (newRow.join(',') !== grid[r].join(',')) moved = true;
+          newGrid[r] = newRow;
+        }
+      } else if (direction === 'right') {
+        for (let r = 0; r < SIZE; r++) {
+          const reversed = [...grid[r]].reverse();
+          const newRow = slideRow(reversed).reverse();
+          if (newRow.join(',') !== grid[r].join(',')) moved = true;
+          newGrid[r] = newRow;
+        }
+      } else if (direction === 'up') {
+        for (let c = 0; c < SIZE; c++) {
+          const col = [];
+          for (let r = 0; r < SIZE; r++) col.push(grid[r][c]);
+          const newCol = slideRow(col);
+          for (let r = 0; r < SIZE; r++) {
+            if (newGrid[r][c] !== newCol[r]) moved = true;
+            newGrid[r][c] = newCol[r];
+          }
+        }
+      } else if (direction === 'down') {
+        for (let c = 0; c < SIZE; c++) {
+          const col = [];
+          for (let r = SIZE-1; r >= 0; r--) col.push(grid[r][c]);
+          const newCol = slideRow(col).reverse();
+          for (let r = 0; r < SIZE; r++) {
+            if (newGrid[r][c] !== newCol[r]) moved = true;
+            newGrid[r][c] = newCol[r];
+          }
+        }
+      }
+
+      if (moved) {
+        grid = newGrid;
+        const { newCells, mergedCells } = findChanges(previousGrid, grid);
+        const added = addRandomTile();
+        if (added) {
+          for (let r = 0; r < SIZE; r++) {
+            for (let c = 0; c < SIZE; c++) {
+              if (grid[r][c] !== 0 && previousGrid[r][c] === 0) {
+                if (!newCells.some(pos => pos.r === r && pos.c === c)) {
+                  newCells.push({ r, c });
+                }
+              }
+            }
+          }
+        }
+        renderWithAnimation(newCells, mergedCells);
+
+        if (isGameOver()) {
+          gameOver = true;
+          messageEl.textContent = '💥 بازی تمام شد! دکمه "بازی مجدد" را بزنید.';
+        }
+      } else {
+        renderWithAnimation();
+      }
+      isMoving = false;
+    }
+
+    function isGameOver() {
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          if (grid[r][c] === 0) return false;
+          if (r < SIZE-1 && grid[r][c] === grid[r+1][c]) return false;
+          if (c < SIZE-1 && grid[r][c] === grid[r][c+1]) return false;
+        }
+      }
+      return true;
+    }
+
+    document.addEventListener('keydown', (e) => {
+      const map = {
+  'ArrowUp': 'up',
+  'ArrowDown': 'down',
+  'ArrowLeft': 'right',
+  'ArrowRight': 'left'
+};
+      if (e.key in map) {
+        e.preventDefault();
+        move(map[e.key]);
+      }
+    });
+
+    let touchStartX = 0, touchStartY = 0;
+    const container = document.getElementById('gridContainer');
+    container.addEventListener('touchstart', (e) => {
+      const t = e.touches[0];
+      touchStartX = t.clientX;
+      touchStartY = t.clientY;
+    }, { passive: true });
+
+    container.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+    }, { passive: false });
+
+    container.addEventListener('touchend', (e) => {
+      if (touchStartX === 0 && touchStartY === 0) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - touchStartX;
+      const dy = t.clientY - touchStartY;
+      const absDx = Math.abs(dx);
+      const absDy = Math.abs(dy);
+      if (Math.max(absDx, absDy) < 20) return;
+
+      if (absDx > absDy) {
+        move(dx > 0 ? 'right' : 'left');
+      } else {
+        move(dy > 0 ? 'down' : 'up');
+      }
+      touchStartX = 0; touchStartY = 0;
+    }, { passive: true });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      init();
+    });
+
+    init();
+  })();
+</script>
+</body>
+</html>
